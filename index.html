@@ -1,0 +1,200 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>A Name Between My Lines</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;min-height:100vh;display:flex;align-items:center;
+ justify-content:center;padding:20px;
+ font-family:Georgia,serif;
+ background:linear-gradient(145deg,#171923,#292638,#403344);
+ color:#f5edf0
+}
+.container{
+ width:100%;max-width:520px;padding:35px 25px;text-align:center;
+ background:rgba(255,255,255,.07);
+ border:1px solid rgba(255,255,255,.13);
+ border-radius:18px
+}
+h1{font-size:27px;font-weight:normal}
+p{line-height:1.8;color:#e4d9df}
+input{
+ width:100%;padding:13px;margin-top:15px;
+ border:1px solid #b9a1b0;border-radius:8px;
+ background:rgba(255,255,255,.1);color:white;
+ font-size:16px;text-align:center
+}
+input::placeholder{color:#c9bbc5}
+button{
+ margin-top:18px;padding:12px 25px;border:0;
+ border-radius:25px;background:#d7b6c8;
+ color:#28202a;font-size:15px;cursor:pointer
+}
+.message{min-height:25px;color:#f0b8c5;font-size:14px}
+.hidden{display:none}
+.poem{white-space:pre-line;line-height:2;font-size:17px}
+.letter{text-align:left;white-space:pre-line;line-height:1.9}
+.small{font-size:12px;color:#bcaeb8;margin-top:25px}
+</style>
+</head>
+<body>
+<div class="container">
+
+<section id="welcome">
+<h1>A Little Something</h1>
+<p>Before you enter, there's just one thing you need to answer.</p>
+<p><strong>What is your alias name or nickname?</strong></p>
+<p><small>Hint: Only three letters.</small></p>
+<input id="alias" type="text" placeholder="Enter your answer" autocomplete="off">
+<p class="message" id="aliasMessage"></p>
+<button onclick="checkAlias()">Continue</button>
+</section>
+
+<section id="quiz" class="hidden">
+<h1>A Few Little Riddles</h1>
+<p id="progress"></p>
+<h3 id="question"></h3>
+<input id="answer" type="text" placeholder="Your answer" autocomplete="off">
+<p class="message" id="quizMessage"></p>
+<button id="answerButton" onclick="checkAnswer()">Submit</button>
+<button id="nextButton" class="hidden" onclick="nextQuestion()">Continue</button>
+</section>
+
+<section id="poem" class="hidden">
+<h1>A Name Between My Lines</h1>
+<p class="poem">I never knew how a simple presence
+could mean so much without a word.
+Days passed, months followed,
+yet somehow, my admiration remained.
+
+I don't know what tomorrow holds,
+or if our paths will ever meet halfway.
+But among the many things
+I've kept to myself,
+
+<strong>there is one truth
+I've always wanted you to know.</strong></p>
+<button onclick="showLetter()">Continue</button>
+</section>
+
+<section id="letter" class="hidden">
+<h1>Something I've Been Meaning to Tell You</h1>
+<div class="letter">Hi, Erylle.
+
+There's something I've wanted to tell you for quite some time.
+
+I've admired you for almost a year now. I may not show it, and I know we don't talk that much in person, but that doesn't change the fact that you've become someone special to me.
+
+I don't expect anything from you, and I'm not asking you to feel the same way. I just wanted to be honest about what I've been keeping to myself.
+
+You don't have to give me an answer right away. Whatever your response may be, I'll respect it.
+
+I simply wanted you to know that, among all the people I've met, you're someone I've genuinely come to admire.
+
+Thank you for being you.</div>
+<p style="text-align:right;margin-top:25px">
+Sincerely,<br><strong>Prince Silanga</strong>
+</p>
+<p class="small">Some words are simply meant to be said.</p>
+</section>
+
+</div>
+
+<script>
+const riddles=[
+{q:"What shines in the sky at night?",a:"moon"},
+{q:"What animal says meow?",a:"cat"},
+{q:"What do bees make?",a:"honey"},
+{q:"What do you use to write on paper?",a:"pen"},
+{q:"What has four legs and is used for sitting?",a:"chair"},
+{q:"What falls from clouds?",a:"rain"},
+{q:"What yellow fruit do monkeys love?",a:"banana"},
+{q:"What do you call frozen water?",a:"ice"},
+{q:"What tells you the time?",a:"clock"},
+{q:"What do you see yourself in?",a:"mirror"}
+];
+
+let currentQuestion=0;
+
+function showSection(id){
+ document.querySelectorAll(".container section").forEach(s=>s.classList.add("hidden"));
+ document.getElementById(id).classList.remove("hidden");
+}
+
+function checkAlias(){
+ const value=document.getElementById("alias").value.trim();
+ const message=document.getElementById("aliasMessage");
+
+ if(value.length!==3){
+  message.textContent="Your answer must contain exactly three letters.";
+  return;
+ }
+
+ if(value.toLowerCase()==="iya"){
+  showSection("quiz");
+  loadQuestion();
+ }else{
+  message.textContent="These letters are not for you.";
+ }
+}
+
+function loadQuestion(){
+ document.getElementById("progress").textContent=
+ "Riddle "+(currentQuestion+1)+" of "+riddles.length;
+ document.getElementById("question").textContent=riddles[currentQuestion].q;
+ document.getElementById("answer").value="";
+ document.getElementById("answer").disabled=false;
+ document.getElementById("quizMessage").textContent="";
+ document.getElementById("answerButton").classList.remove("hidden");
+ document.getElementById("nextButton").classList.add("hidden");
+}
+
+function checkAnswer(){
+ const input=document.getElementById("answer");
+ const userAnswer=input.value.trim().toLowerCase();
+ const correct=riddles[currentQuestion].a;
+ const message=document.getElementById("quizMessage");
+
+ if(!userAnswer){
+  message.textContent="Please enter an answer first.";
+  return;
+ }
+
+ message.textContent=userAnswer===correct
+ ? "Correct! Well done."
+ : "Not quite! The answer is "+correct.toUpperCase()+".";
+
+ input.disabled=true;
+ document.getElementById("answerButton").classList.add("hidden");
+ document.getElementById("nextButton").classList.remove("hidden");
+}
+
+function nextQuestion(){
+ currentQuestion++;
+ if(currentQuestion<riddles.length){
+  loadQuestion();
+ }else{
+  showSection("poem");
+ }
+}
+
+function showLetter(){
+ showSection("letter");
+}
+
+document.getElementById("alias").addEventListener("keydown",e=>{
+ if(e.key==="Enter")checkAlias();
+});
+
+document.getElementById("answer").addEventListener("keydown",e=>{
+ if(e.key==="Enter"&&!document.getElementById("answerButton").classList.contains("hidden")){
+  checkAnswer();
+ }
+});
+</script>
+</body>
+</html>
